@@ -51,6 +51,14 @@ uv run harbor plugins list
 
 `uv run harbor plugins list` should include `braintrust`.
 
+The Claude Code trace demos mount your local Braintrust Claude plugin into the
+task container. Use `trace-claude-code` `1.4.4` or newer:
+
+```bash
+claude plugin update trace-claude-code@braintrust-claude-plugin
+claude plugin list
+```
+
 ## Common Flow
 
 From the repository root:

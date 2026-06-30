@@ -3,12 +3,24 @@ n_concurrent_trials: 1
 
 environment:
   type: docker
+  mounts:
+    - type: bind
+      source: "${HOME}/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code"
+      target: /root/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code
+      read_only: true
+      bind:
+        create_host_path: false
 
 agents:
-  - name: claude-code
+  - import_path: harbor_eval_agents:ClaudeCodeWithPluginDir
     model_name: anthropic/claude-sonnet-4-5
+    kwargs:
+      plugin_dir: /root/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code
     env:
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+      BRAINTRUST_API_KEY: "${BRAINTRUST_API_KEY}"
+      BRAINTRUST_CC_PROJECT: coding-agent-evals
+      TRACE_TO_BRAINTRUST: "true"
 
 datasets:
   - path: demos/01-core-eval-goals/build/harbor_tasks
@@ -20,3 +32,4 @@ plugins:
       dataset_name: core-eval-goals
       experiment_name: core-eval-goals-baseline
       expose_span_context: true
+      span_context_env_prefix: CC

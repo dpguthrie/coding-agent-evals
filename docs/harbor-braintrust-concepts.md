@@ -145,8 +145,9 @@ At trial end, it logs:
 - task metadata and outputs
 - cost and token metrics when Harbor has them
 
-If `expose_span_context=true`, the plugin writes generic environment variables
-such as:
+If `expose_span_context=true`, the plugin writes parent context into environment
+variables. The default prefix is `HARBOR_BRAINTRUST`, so the generic variables
+look like:
 
 ```text
 HARBOR_BRAINTRUST_PROJECT_NAME
@@ -156,9 +157,11 @@ HARBOR_BRAINTRUST_ROOT_SPAN_ID
 ```
 
 An agent-specific tracer can consume those values and attach its own spans under
-Harbor's `agent-start` span. For Claude Code, that extra wiring is caller-owned:
-the Harbor Braintrust plugin exposes the parent context, and the Claude tracing
-plugin consumes it.
+Harbor's `agent-start` span. For Claude Code, the demo configs set
+`span_context_env_prefix=CC`, which changes the exported variables to
+`CC_PROJECT_NAME`, `CC_EXPERIMENT_ID`, `CC_PARENT_SPAN_ID`,
+`CC_ROOT_SPAN_ID`, and related values. The Braintrust Claude plugin consumes
+that `CC_*` context.
 
 ## Why Not Just Run Claude Code Inside A Braintrust Eval?
 

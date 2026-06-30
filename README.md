@@ -15,8 +15,8 @@ The recommendation is:
 manifested repo cases
   -> generated Harbor tasks
   -> harbor run with Claude Code model/skill variants
-  -> Harbor Braintrust plugin with expose_span_context=true
-  -> agent tracer consumes HARBOR_BRAINTRUST_* parent context
+  -> Harbor Braintrust plugin with expose_span_context=true and span_context_env_prefix=CC
+  -> Braintrust Claude plugin consumes CC_* parent context
   -> Braintrust experiments, traces, scores, cost, and comparisons
 ```
 
@@ -45,10 +45,14 @@ is an offline bridge. For repo-level coding-agent workflows, prefer the native
 Harbor Braintrust plugin because it logs Harbor verifier rewards as Braintrust
 scores and token/cost data as metrics during the Harbor run.
 
-Harbor's Braintrust plugin creates deterministic eval/phase spans and, when
-`expose_span_context=true`, passes generic `HARBOR_BRAINTRUST_*` context into
-the trial's agent environment. Agent-specific instrumentation can then record
-sessions, turns, and tool calls live under the Harbor eval span.
+Harbor's Braintrust plugin creates deterministic eval/phase spans. For Claude
+Code runs, the demo configs set `span_context_env_prefix=CC` so the Braintrust
+Claude plugin receives `CC_PARENT_SPAN_ID`, `CC_ROOT_SPAN_ID`, and related
+context, then records sessions, turns, and tool calls live under Harbor's
+`agent-start` span. The demo configs mount the locally installed
+`trace-claude-code` plugin into the task container and load it with
+`--plugin-dir`. Use `trace-claude-code` `1.4.4` or newer; older versions can
+split `Turn 1` into a separate trace root.
 
 ## Files
 
@@ -102,6 +106,19 @@ Run the paired skill experiments:
 
 PYTHONPATH=$PWD uv run harbor run --env-file .env -c demos/02-skills-evaluation/harbor-skill-off.yaml
 PYTHONPATH=$PWD uv run harbor run --env-file .env -c demos/02-skills-evaluation/harbor-skill-on.yaml
+```
+
+Those configs load `harbor_eval_agents:ClaudeCodeWithPluginDir`, pass Claude
+Code `--plugin-dir /root/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code`,
+mount the same local plugin directory into the container, set
+`TRACE_TO_BRAINTRUST=true`, and keep `BRAINTRUST_CC_PROJECT` aligned with the
+Harbor Braintrust `project_name`.
+
+Before running, make sure the local Braintrust Claude plugin is current:
+
+```bash
+claude plugin update trace-claude-code@braintrust-claude-plugin
+claude plugin list
 ```
 
 If Harbor is only available from a local checkout:

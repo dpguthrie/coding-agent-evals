@@ -3,13 +3,25 @@ n_concurrent_trials: 2
 
 environment:
   type: docker
+  mounts:
+    - type: bind
+      source: "${HOME}/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code"
+      target: /root/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code
+      read_only: true
+      bind:
+        create_host_path: false
 
 agents:
-  - name: claude-code
+  - import_path: harbor_eval_agents:ClaudeCodeWithPluginDir
     # Replace with the exact Opus or open-source candidate used in the benchmark.
     model_name: anthropic/claude-opus-4-1
+    kwargs:
+      plugin_dir: /root/.claude/plugins/marketplaces/braintrust-claude-plugin/plugins/trace-claude-code
     env:
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+      BRAINTRUST_API_KEY: "${BRAINTRUST_API_KEY}"
+      BRAINTRUST_CC_PROJECT: coding-agent-evals
+      TRACE_TO_BRAINTRUST: "true"
 
 datasets:
   - path: demos/03-model-routing-cost/build/harbor_tasks
@@ -21,3 +33,4 @@ plugins:
       dataset_name: model-routing-cost
       experiment_name: model-routing-opus-candidate
       expose_span_context: true
+      span_context_env_prefix: CC
