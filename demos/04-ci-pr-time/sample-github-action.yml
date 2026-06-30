@@ -1,0 +1,48 @@
+name: coding-agent-evals
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "prompts/**"
+      - "evals/**"
+      - "demos/02-skills-evaluation/**"
+
+jobs:
+  skill-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Harbor and eval dependencies
+        run: |
+          python -m pip install uv
+          uv sync
+
+      - name: Build Harbor tasks
+        run: |
+          uv run python setup_demo_repos.py
+          uv run python build_harbor_tasks.py \
+            --manifest demos/02-skills-evaluation/manifest.json \
+            --source-repo demos/02-skills-evaluation/source-repo \
+            --out demos/02-skills-evaluation/build/harbor_tasks \
+            --overwrite
+
+      - name: Run skill-off baseline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRAINTRUST_API_KEY: ${{ secrets.BRAINTRUST_API_KEY }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: uv run harbor run -c demos/02-skills-evaluation/harbor-skill-off.yaml
+
+      - name: Run skill-on candidate
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRAINTRUST_API_KEY: ${{ secrets.BRAINTRUST_API_KEY }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: uv run harbor run -c demos/02-skills-evaluation/harbor-skill-on.yaml
+
+      - name: Compare against gate
+        run: |
+          echo "Use Braintrust experiment comparison or a small bt sql gate here."
+          cat demos/04-ci-pr-time/ci_gate.example.json

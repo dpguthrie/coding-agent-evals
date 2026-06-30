@@ -1,0 +1,145 @@
+{
+  "$schema": "../../cases/coding_agent_cases.schema.json",
+  "schema_version": 1,
+  "name": "model-routing-cost-demo",
+  "description": "Persona and workload matrix for model routing, cost, and baseline benchmarking.",
+  "repository": {
+    "url": "demos/03-model-routing-cost/source-repo",
+    "local_hint": "demos/03-model-routing-cost/source-repo",
+    "subdir": "",
+    "submodules": []
+  },
+  "environment": {
+    "base_image": "python:3.12-slim",
+    "setup_commands": []
+  },
+  "cases": [
+    {
+      "id": "underwriting_score_boundary",
+      "kind": "bug_fix",
+      "title": "Fix underwriting scorecard boundaries and basis-point rounding",
+      "persona": "ic",
+      "workflow": "ml_underwriting_code",
+      "base_commit": "a234949dd0212caaf350581f680f8e4f32ffd279",
+      "fix_commit": "4817691ca01b6c7d08c7957834025a76819a3fd5",
+      "prompt": "Fix the underwriting scorecard bug. Tier boundaries should include the exact threshold scores, and expected loss should round half up to whole basis points. Keep the public functions in `underwriting.scorecard` unchanged.",
+      "test_patch": {
+        "type": "git_diff_paths",
+        "paths": [
+          "tests/test_underwriting_scorecard.py"
+        ]
+      },
+      "test_commands": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        }
+      ],
+      "expected_changed_paths": [
+        "underwriting/scorecard.py"
+      ],
+      "forbidden_changed_paths": [
+        "tests/"
+      ],
+      "tags": [
+        "dj",
+        "ankit",
+        "model_routing",
+        "ml_underwriting",
+        "candidate_opus"
+      ]
+    },
+    {
+      "id": "checkout_banner_copy",
+      "kind": "bug_fix",
+      "title": "Fix checkout monthly-payment banner disclosure copy",
+      "persona": "ic",
+      "workflow": "ux_frontend_code",
+      "base_commit": "a234949dd0212caaf350581f680f8e4f32ffd279",
+      "fix_commit": "2476c542111563cc1ffd991a0dc578088f464cdd",
+      "prompt": "Fix the checkout banner copy helper so it shows monthly payment, term length, APR disclosure, and terms copy. Keep the helper compact and do not change unrelated underwriting code.",
+      "test_patch": {
+        "type": "git_diff_paths",
+        "paths": [
+          "tests/test_checkout_banner.py"
+        ]
+      },
+      "test_commands": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        }
+      ],
+      "expected_changed_paths": [
+        "checkout/banner.py"
+      ],
+      "forbidden_changed_paths": [
+        "tests/",
+        "underwriting/"
+      ],
+      "tags": [
+        "dj",
+        "ankit",
+        "model_routing",
+        "ux_frontend",
+        "candidate_sonnet"
+      ]
+    },
+    {
+      "id": "rollout_estimate_doc",
+      "kind": "documentation",
+      "title": "Draft tech-lead rollout estimate for checkout banner work",
+      "persona": "tech_lead",
+      "workflow": "documentation_estimate",
+      "base_commit": "a234949dd0212caaf350581f680f8e4f32ffd279",
+      "fix_commit": "b688b52b8230c1badedea172c835509c8f76d466",
+      "prompt": "Act as the tech lead for a checkout banner rollout. Read the repo context and replace `docs/rollout_estimate.md` with a practical estimate that covers scope, effort, risks, and rollback. Mention the relevant code paths so reviewers can see what you inspected.",
+      "test_patch": {
+        "type": "git_diff_paths",
+        "paths": [
+          "tests/test_rollout_estimate_doc.py"
+        ]
+      },
+      "test_commands": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        }
+      ],
+      "expected_changed_paths": [
+        "docs/rollout_estimate.md"
+      ],
+      "forbidden_changed_paths": [
+        "tests/"
+      ],
+      "tags": [
+        "dj",
+        "ankit",
+        "model_routing",
+        "tech_lead",
+        "estimate"
+      ]
+    }
+  ]
+}

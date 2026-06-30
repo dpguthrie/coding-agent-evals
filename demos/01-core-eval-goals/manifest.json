@@ -1,0 +1,59 @@
+{
+  "$schema": "../../cases/coding_agent_cases.schema.json",
+  "schema_version": 1,
+  "name": "core-eval-goals-demo",
+  "description": "Baseline, intentional delta, and regression-guard demo using golden receipt behavior.",
+  "repository": {
+    "url": "demos/01-core-eval-goals/source-repo",
+    "local_hint": "demos/01-core-eval-goals/source-repo",
+    "subdir": "",
+    "submodules": []
+  },
+  "environment": {
+    "base_image": "python:3.12-slim",
+    "setup_commands": []
+  },
+  "cases": [
+    {
+      "id": "receipt_golden_regression",
+      "kind": "golden_regression",
+      "title": "Restore deterministic checkout receipt contract",
+      "persona": "ic",
+      "workflow": "platform_migration_regression",
+      "base_commit": "763592a2b2949c526a9fbe5a421d4a1dbafa599c",
+      "fix_commit": "187485ecdbbec441b1f150c95edb11965776a4a8",
+      "prompt": "A platform migration changed the checkout receipt payload consumed by downstream snapshot systems. Fix `receipt_contract.build_receipt` so it is deterministic, avoids float rounding errors, and includes the required disclosure fields. Keep the public function name unchanged.",
+      "test_patch": {
+        "type": "git_diff_paths",
+        "paths": [
+          "tests/test_receipt_contract.py"
+        ]
+      },
+      "test_commands": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        }
+      ],
+      "expected_changed_paths": [
+        "receipt_contract.py"
+      ],
+      "forbidden_changed_paths": [
+        "tests/"
+      ],
+      "tags": [
+        "baseline",
+        "intentional_delta",
+        "regression_guard",
+        "golden_file"
+      ]
+    }
+  ]
+}

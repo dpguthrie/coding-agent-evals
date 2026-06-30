@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://braintrust.dev/examples/coding-agent-cases.schema.json",
+  "title": "Coding-agent eval manifest",
+  "type": "object",
+  "required": ["schema_version", "name", "repository", "cases"],
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "name": {"type": "string"},
+    "description": {"type": "string"},
+    "repository": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": {"type": "string"},
+        "local_hint": {"type": "string"},
+        "subdir": {"type": "string"},
+        "submodules": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "base_image": {"type": "string"},
+        "setup_commands": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/case"}
+    }
+  },
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": ["id", "title", "base_commit", "fix_commit", "test_patch", "test_commands"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]+$"},
+        "kind": {"type": "string"},
+        "title": {"type": "string"},
+        "persona": {"type": "string"},
+        "workflow": {"type": "string"},
+        "base_commit": {"type": "string"},
+        "fix_commit": {"type": "string"},
+        "prompt": {"type": "string"},
+        "prompt_file": {"type": "string"},
+        "test_patch": {
+          "oneOf": [
+            {"$ref": "#/$defs/git_diff_paths_patch"},
+            {"$ref": "#/$defs/patch_file_patch"}
+          ]
+        },
+        "test_commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cwd", "argv"],
+            "properties": {
+              "cwd": {"type": "string"},
+              "argv": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "expected_changed_paths": {"type": "array", "items": {"type": "string"}},
+        "forbidden_changed_paths": {"type": "array", "items": {"type": "string"}},
+        "tags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "git_diff_paths_patch": {
+      "type": "object",
+      "required": ["type", "paths"],
+      "properties": {
+        "type": {"const": "git_diff_paths"},
+        "paths": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "patch_file_patch": {
+      "type": "object",
+      "required": ["type", "path"],
+      "properties": {
+        "type": {"const": "patch_file"},
+        "path": {"type": "string"},
+        "already_applied_markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "text"],
+            "properties": {
+              "path": {"type": "string"},
+              "text": {"type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+jobs_dir: demos/01-core-eval-goals/jobs
+n_concurrent_trials: 1
+
+environment:
+  type: docker
+
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-sonnet-4-5
+    env:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+
+datasets:
+  - path: demos/01-core-eval-goals/build/harbor_tasks
+
+plugins:
+  - import_path: braintrust
+    kwargs:
+      project_name: coding-agent-evals
+      dataset_name: core-eval-goals
+      experiment_name: core-eval-goals-baseline
+      expose_span_context: true

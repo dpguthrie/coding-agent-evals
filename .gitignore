@@ -1,0 +1,11 @@
+.env
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+build/
+jobs/
+demos/*/build/
+demos/*/jobs/
+demos/*/source-repo/

@@ -1,0 +1,24 @@
+jobs_dir: demos/02-skills-evaluation/jobs
+n_concurrent_trials: 1
+
+environment:
+  type: docker
+
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-sonnet-4-5
+    skills:
+      - demos/02-skills-evaluation/skills/rule-precedence-review
+    env:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+
+datasets:
+  - path: demos/02-skills-evaluation/build/harbor_tasks
+
+plugins:
+  - import_path: braintrust
+    kwargs:
+      project_name: coding-agent-evals
+      dataset_name: skills-evaluation
+      experiment_name: skill-eval-rule-precedence-skill-on
+      expose_span_context: true

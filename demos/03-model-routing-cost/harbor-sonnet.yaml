@@ -1,0 +1,22 @@
+jobs_dir: demos/03-model-routing-cost/jobs
+n_concurrent_trials: 2
+
+environment:
+  type: docker
+
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-sonnet-4-5
+    env:
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY}"
+
+datasets:
+  - path: demos/03-model-routing-cost/build/harbor_tasks
+
+plugins:
+  - import_path: braintrust
+    kwargs:
+      project_name: coding-agent-evals
+      dataset_name: model-routing-cost
+      experiment_name: model-routing-sonnet
+      expose_span_context: true

@@ -1,0 +1,59 @@
+{
+  "$schema": "../../cases/coding_agent_cases.schema.json",
+  "schema_version": 1,
+  "name": "skills-evaluation-demo",
+  "description": "Skill-off vs. skill-on demo for Claude skill review.",
+  "repository": {
+    "url": "demos/02-skills-evaluation/source-repo",
+    "local_hint": "demos/02-skills-evaluation/source-repo",
+    "subdir": "",
+    "submodules": []
+  },
+  "environment": {
+    "base_image": "python:3.12-slim",
+    "setup_commands": []
+  },
+  "cases": [
+    {
+      "id": "risk_rule_precedence_skill_eval",
+      "kind": "bug_fix",
+      "title": "Preserve risk-rule decision precedence",
+      "persona": "ic",
+      "workflow": "skill_delta",
+      "base_commit": "e0aa7ee2c265a512ffd28e6870e7dd4d18bc6470",
+      "fix_commit": "49946f68c83ab50c9c2d66a1153dde8aded98275",
+      "prompt": "Fix the risk rule bug where strong positive account history can erase hard fraud or affordability outcomes. Keep the return shape from `evaluate_application` unchanged and keep the change focused on rule logic.",
+      "test_patch": {
+        "type": "git_diff_paths",
+        "paths": [
+          "tests/test_risk_rules.py"
+        ]
+      },
+      "test_commands": [
+        {
+          "cwd": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests"
+          ]
+        }
+      ],
+      "expected_changed_paths": [
+        "risk_rules.py"
+      ],
+      "forbidden_changed_paths": [
+        "tests/"
+      ],
+      "tags": [
+        "skills",
+        "pr_time",
+        "skill_review",
+        "decision_precedence"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "min_aggregate": 0.85,
+  "max_cost_ratio_vs_baseline": 1.15,
+  "max_token_ratio_vs_baseline": 1.25,
+  "required_scores": ["resolved", "tests_pass", "hidden_patch_applied"],
+  "compare_dimensions": ["persona", "workflow", "kind", "tags"]
+}
